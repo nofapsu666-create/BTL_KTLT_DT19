@@ -1,114 +1,57 @@
-# Hệ thống Quản lý Bãi đỗ Ô tô & Xe máy Thông minh
+# Hệ thống Quản lý Bãi đỗ xe Thông minh (Nhóm 16 - Đề tài 19)
 
-**Bài tập lớn môn Kỹ thuật lập trình — Đề tài 19 — Nhóm 16**
-Phân hiệu Trường Đại học Giao thông vận tải tại TP. Hồ Chí Minh, Khoa Công nghệ thông tin.
+Bài tập lớn môn **Kỹ thuật lập trình** (Ngôn ngữ C chuẩn C99), xây dựng hệ thống quản lý bãi đỗ xe ô tô và xe máy theo thời gian thực, hỗ trợ phân quyền Admin / Bảo vệ, điều phối chỗ đỗ tối ưu bằng thuật toán BFS và lưu trữ dữ liệu bền vững.
 
-Chương trình console viết bằng ngôn ngữ C chuẩn, mô phỏng bãi gửi xe gồm hai khu vực độc lập (ô tô và xe máy). Chương trình quản lý xe vào/ra bằng mã thẻ, kiểm tra biển số, tự động chọn ô đỗ trống gần cổng nhất bằng thuật toán BFS, tính phí theo giờ thực tế, vẽ sơ đồ bãi, thống kê ca trực và ghi lịch sử ra tệp.
+## 1. Cấu trúc thư mục dự án
 
-## Thành viên nhóm
-
-| STT | Họ và tên | MSSV |
-|---|---|---|
-| 1 | Dương Công Luân | 6751071047 |
-| 2 | Trịnh Chí Nhân | 6751071053 |
-| 3 | Nguyễn Xuân Quảng Khánh | 6751071034 |
-| 4 | Huỳnh Mạnh Khoa | 6751071036 |
-| 5 | Nguyễn Trung Hiếu | 6751071021 |
-
-## Cấu trúc mã nguồn
-
-| Tệp | Nội dung |
-|---|---|
-| `quanlybaixe.h` | Hằng số, `enum LoaiXe`, `struct TheXe`, `Point`, `Queue`, khai báo biến toàn cục (`extern`) và nguyên mẫu hàm |
-| `main.c` | Định nghĩa biến toàn cục, bảng mã tỉnh `MA_TINH_VALID`, kiểm tra biển số (`isKyTuSeriHopLe`, `isMaTinhHopLe`, `kiemTraBienSoHopLe`), hàm `main` và menu |
-| `xuly.c` | `clearInputBuffer`, hàng đợi (`initQueue`, `isEmpty`, `pushQueue`, `popQueue`), BFS `timViTriTrongGanNhat`, `tinhPhi`, `ghiLichSuFile`, `docLichSuFile`, `xeVao`, `xeRa` |
-| `hienthi.c` | `hienThiSoDo`, `thongKeCaTruc` |
-
-## Biên dịch và chạy
-
-Chỉ dùng thư viện chuẩn của C (`stdio`, `stdlib`, `string`, `time`, `math`, `ctype`).
-
-**GCC / Linux / macOS / MinGW:**
-
-```
-gcc -Wall main.c xuly.c hienthi.c -o baixe -lm
-./baixe
+```text
+QuanLyBaiDoXe-Nhom16-DT19/
+├── main.c          # Điểm vào chương trình, vòng lặp menu chính theo phân quyền
+├── config.h        # Khai báo hằng số, struct, enum, biến toàn cục (extern) & hàm tiện ích
+├── config.c        # Xử lý nhập liệu an toàn, quản lý thời gian & đọc/ghi file data.txt, baocao_lichsu.txt
+├── baixe.h         # Khai báo nghiệp vụ bãi xe & thuật toán BFS
+├── baixe.c         # Kiểm tra biển số VN, tìm chỗ trống gần cổng (BFS), nhận xe, trả xe, tra cứu
+├── quantri.h       # Khai báo chức năng quản trị & tài khoản
+├── quantri.c       # Thống kê doanh thu, bảng giá, khuyến mãi, quản lý nhân sự, phân ca, tính lương
+└── README.md       # Tài liệu hướng dẫn cài đặt và sử dụng
 ```
 
-Tùy chọn `-lm` cần thiết để liên kết hàm `ceil` của `math.h`. Chương trình biên dịch không có cảnh báo với `-Wall`.
+## 2. Hướng dẫn biên dịch & chạy chương trình
 
-**Dev-C++:** tạo Console Application (C Project), dùng *Add to Project* thêm cả 4 tệp `quanlybaixe.h`, `main.c`, `xuly.c`, `hienthi.c`, rồi nhấn F11.
+### Cách 1: Sử dụng Dev-C++ (Khuyên dùng)
+1. Mở Dev-C++, chọn **File $\rightarrow$ New $\rightarrow$ Project...**
+2. Chọn **Console Application**, chọn ngôn ngữ **C Project**, đặt tên dự án (VD: `QuanLyBaiDoXe`) và lưu vào thư mục chứa 7 file mã nguồn ở trên.
+3. Xóa file `main.c` mặc định do Dev-C++ tự sinh, sau đó bấm chuột phải vào tên Project ở cột bên trái $\rightarrow$ **Add to Project** $\rightarrow$ chọn toàn bộ 7 file (`main.c`, `config.h`, `config.c`, `baixe.h`, `baixe.c`, `quantri.h`, `quantri.c`).
+4. Nhấn **F11** (Compile & Run) để biên dịch và chạy.
 
-## Thông số bãi đỗ
-
-| Khu vực | Hàng × Cột | Sức chứa |
-|---|---|---|
-| Ô tô | 4 × 5 | 20 chỗ |
-| Xe máy | 5 × 6 | 30 chỗ |
-
-Cổng ra vào chung nằm tại Hàng 1, Cột 1. Một phiên chạy lưu tối đa 100 lượt gửi (`MAX_XE`).
-
-## Chức năng (menu)
-
-| Lựa chọn | Chức năng | Hàm |
-|---|---|---|
-| 1 | Xe vào bãi: nhập mã thẻ, loại xe, biển số; hệ thống kiểm tra và điều hướng vị trí đỗ | `xeVao()` |
-| 2 | Xe ra bãi: quét mã thẻ, tính thời gian, tính phí, giải phóng ô đỗ, ghi lịch sử | `xeRa()` |
-| 3 | Xem sơ đồ bãi đỗ (`[ . ]` ô trống, `[ X ]` ô có xe) | `hienThiSoDo()` |
-| 4 | Thống kê ca trực và doanh thu | `thongKeCaTruc()` |
-| 5 | Xem lịch sử ra vào đọc từ tệp `lich_su_bai_xe.txt` | `docLichSuFile()` |
-| 0 | Thoát chương trình | |
-
-## Quy định biển số
-
-- Hai ký tự đầu là mã tỉnh/thành phố, phải thuộc danh sách 80 mã quy định (`MA_TINH_VALID`).
-- Sê-ri chỉ dùng 20 chữ cái: A, B, C, D, E, F, G, H, K, L, M, N, P, S, T, U, V, X, Y, Z (không có I, J, O, Q, R, W). Chữ thường được xem như chữ hoa.
-- Ô tô: đúng 1 chữ cái sê-ri (ví dụ `29A-567.89`). Xe máy: đúng 2 chữ cái (ví dụ `29AB-123.45`).
-- Dấu gạch ngang `-` sau sê-ri là tùy chọn. Phần số chỉ có một trong ba dạng: `1234`, `12345` hoặc `123.45`.
-- Tổng độ dài từ 6 đến 12 ký tự.
-- Không cho hai xe đang trong bãi có cùng biển số.
-
-## Biểu phí
-
-Thời gian gửi tính theo đồng hồ hệ thống, làm tròn lên theo giờ (tối thiểu 1 giờ). **2 giờ đầu miễn phí**; từ giờ thứ ba, mỗi giờ phụ trội tính:
-
-| Loại xe | Đơn giá mỗi giờ phụ trội |
-|---|---|
-| Xe máy | 5.000 VNĐ |
-| Ô tô | 10.000 VNĐ |
-
-Công thức: `g = ceil(t)`, nếu `g <= 2` thì phí = 0, ngược lại phí = `(g - 2) × đơn giá`.
-
-## Thuật toán chính
-
-- **BFS tìm ô trống gần cổng nhất:** duyệt theo hàng đợi từ ô cổng (0,0), thứ tự hướng lên – xuống – trái – phải; độ phức tạp O(R × C).
-- **Cấu trúc dữ liệu:** hai ma trận `gridOTo`, `gridXeMay` (0: trống, 1: có xe); mảng `danhSachThe` lưu từng lượt gửi bằng `struct TheXe`.
-- **Thời gian thực:** `time`, `difftime`, `localtime`, `strftime`.
-
-## Tệp lịch sử
-
-Mỗi lượt xe ra được ghi thêm một dòng vào `lich_su_bai_xe.txt` (chế độ `"a"`), gồm mã thẻ, biển số, loại xe, giờ vào, giờ ra và phí. Chọn mục 5 trong menu để đọc lại toàn bộ tệp (chế độ `"r"`). Ví dụ một dòng:
-
-```
-Ma the: P1 | Bien so: 29A-111.11 | Loai: O to | Vao: 2026-10-24 11:38:23 | Ra: 2026-10-24 14:48:23 | Phi: 20000 VND
+### Cách 2: Biên dịch bằng dòng lệnh GCC (Terminal / VS Code)
+```bash
+gcc -std=c99 -Wall -Wextra main.c config.c baixe.c quantri.c -o baidoxe -lm
+./baidoxe
 ```
 
-## Nhập liệu an toàn
+## 3. Hướng dẫn sử dụng nhanh
 
-- Menu: nhập chữ không làm chương trình lặp vô hạn (`clearInputBuffer` bỏ phần thừa của dòng); gặp hết dữ liệu nhập thì chương trình thoát.
-- Mã thẻ và biển số đọc bằng `scanf("%19s", ...)` (tối đa 19 ký tự, vừa mảng `char[20]`) nên không ghi tràn bộ nhớ.
-- Không cho hai xe đang trong bãi cùng biển số; phần số có dấu chấm chỉ đúng dạng `123.45`.
-- Chương trình không dùng cấp phát động (`malloc`/`free`) nên không có rò rỉ bộ nhớ.
+### Tài khoản mặc định
+* **Quản trị viên (Admin):** Chọn `1` $\rightarrow$ Mật khẩu: `1234`
+* **Nhân viên Bảo vệ:** Chọn `2` $\rightarrow$ Mã NV: `NV01` hoặc `NV02` (không phân biệt hoa/thường) $\rightarrow$ Mật khẩu: `1234`
 
-## Kết quả thử nghiệm
+> **Lưu ý quan trọng:** Luôn kết thúc phiên làm việc bằng cách chọn **`0. Đăng xuất` $\rightarrow$ `0. Thoát chương trình`** (không bấm dấu `X` tắt ngang cửa sổ console) để hệ thống chốt giờ công ca trực và đồng bộ đầy đủ dữ liệu ra file.
 
-Đã kiểm thử 18 ca (TC01–TC18) gồm xe vào/ra hợp lệ, thẻ trùng, loại xe sai, biển số sai, bãi đầy, các ca biên về phí (đúng 2 giờ, hơn 2 giờ một giây). Chi tiết trong Chương 4 của báo cáo.
+### Chức năng chính
+* **Chức năng chung (Admin & Bảo vệ):**
+  * `1. Nhận xe vào bãi`: Quét mã thẻ, chọn loại xe (`1` Xe máy / `2` Ô tô), nhập biển số chuẩn Việt Nam (VD: `29A-123.45`). Hệ thống tự động tìm ô trống gần cổng nhất bằng thuật toán BFS.
+  * `2. Trả xe & Tính phí`: Nhập mã thẻ **hoặc** biển số xe, áp dụng mã giảm giá nếu có (sẵn `GIAM20` giảm 20%, `VIP50` giảm 50%), xuất hóa đơn và cộng doanh thu.
+  * `3. Sơ đồ bãi đỗ & Tra cứu vị trí`: Hiển thị trực quan ô trống `[.]` / đã đỗ `[X]` (Khu Ô tô 4x5 = 20 chỗ, Khu Xe máy 5x6 = 30 chỗ) và tìm nhanh tọa độ xe đang gửi.
+* **Chức năng quản trị (Chỉ Admin):**
+  * `4. Doanh thu, Lịch sử & Xuất báo cáo (.txt)`: Xem tổng doanh thu, danh sách xe đang đỗ, lịch sử xe đã trả và xuất file báo cáo bảng biểu `baocao_lichsu.txt`.
+  * `5. Bảng giá & Mã giảm giá`: Cập nhật đơn giá theo giờ (mặc định Xe máy `5.000đ/h`, Ô tô `10.000đ/h`), thêm hoặc xóa mã khuyến mãi.
+  * `6. Quản lý nhân sự (Bảo vệ)`: Xem, thêm mới (nhập lương `0` nếu thử việc), sửa thông tin, cấp lại mật khẩu và xóa nhân viên.
+  * `7. Phân ca trực tuần`: Xếp lịch trực 7 ngày (Thứ 2 $\rightarrow$ Chủ Nhật) với 3 ca (`0`: Sáng 06h–14h, `1`: Chiều 14h–22h, `2`: Đêm 22h–06h; nhập `NONE` để xóa ca).
+  * `8. Tính lương thời gian thực`: Tính lương tự động dựa trên tổng thời gian làm việc thực tế đúng ca phân công và hỗ trợ chốt/reset kỳ lương mới.
 
-## Hạn chế đã biết
-
-- Mỗi phiên chạy lưu tối đa 100 lượt gửi (`MAX_XE`); bản ghi của lượt đã ra không được tái sử dụng.
-- Danh sách xe đang gửi và doanh thu không được lưu khi thoát chương trình (chỉ có lịch sử ra vào trong tệp).
-- Mã thẻ dài hơn 19 ký tự bị cắt còn 19 ký tự đầu.
-
-Chi tiết trong mục 4.3.2 của báo cáo.
-
+## 4. Các kỹ thuật áp dụng
+* **Lập trình mô-đun đa tệp (`.h` / `.c`):** Tách biệt rõ ràng tầng cấu hình/dữ liệu (`config`), tầng nghiệp vụ bãi đỗ (`baixe`), tầng quản trị (`quantri`) và tầng điều khiển (`main`), có sử dụng Include Guard (`#ifndef ... #define ... #endif`) và từ khóa `extern` đúng chuẩn C99.
+* **Thuật toán tìm kiếm theo chiều rộng (BFS):** Quét từ cửa vào `(Hàng 1, Cột 1)` để cấp phát vị trí đỗ tối ưu gần cổng nhất.
+* **Xử lý thời gian thực (`<time.h>`):** Tính cước gửi xe và chấm công bảo vệ chính xác từng giây; tự động đối chiếu ca trực hiện tại khi bảo vệ đăng nhập.
+* **Lưu trữ bền vững 2 lớp:** Tự động đồng bộ dữ liệu cấu hình vào `data.txt` (khôi phục nguyên trạng ở phiên chạy sau) và tự động xuất báo cáo đọc trực tiếp ra `baocao_lichsu.txt`.
