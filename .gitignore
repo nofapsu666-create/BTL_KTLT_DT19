@@ -1,5 +1,16 @@
-   lich_su_bai_xe.txt
-   lich_su.txt
-   *.exe
-   *.o
-   baixe
+# File thuc thi va file bien dich trung gian (C / Dev-C++)
+*.exe
+*.o
+*.obj
+*.out
+*.layout
+Makefile.win
+
+# File du lieu & bao cao sinh ra khi chay thu tren may ca nhan
+data.txt
+baocao_lichsu.txt
+
+# Thu muc cau hinh IDE (VS Code / CLion / Visual Studio)
+.vscode/
+.idea/
+*.user
